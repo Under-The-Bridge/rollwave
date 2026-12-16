@@ -2,23 +2,32 @@
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Case-Battle · Фанатское Колесо фортуны</title>
 <link rel="stylesheet" href="style.css">
-<header><div class="logo">CASE<em>-BATTLE</em> <small>FAN</small></div><a href="#wheel">⇈　Колесо</a><a href="#editor">Варианты</a><a href="#history">История</a><button id="sound">Звук включён</button></header>
-<h1>Колесо фортуны <em>2.0</em></h1>
+<header><div class="logo">CASE<em>-BATTLE</em> <small>FAN</small></div><a href="#wheel">⇈<br>Апгрейд</a><a href="#editor">▦<br>Варианты</a><a href="#history">♜<br>История</a></header>
+<h1>Модернизация вариантов 2.0</h1>
 <main>
-<fieldset id="editor"><section><h2>Варианты</h2><button id="preset">Апгрейд 30%</button></section>
-<button id="back" hidden>Вернуть мои варианты</button><label>Название · Вес · Шанс</label><div id="rows"></div>
-<button id="add">＋ Добавить вариант</button>
-<section><small>Чем больше вес, тем выше шанс</small><button id="equal">Поровну</button></section></fieldset>
+<div class="tools"><button id="info" aria-label="Правила">ⓘ</button><button id="settings" aria-label="Варианты">⚙</button><button id="sound" aria-label="Звук">♫</button><button id="fast" aria-label="Быстрое вращение" aria-pressed="false">ϟ</button></div>
+<dialog id="rules">Впиши свои варианты и укажи их вес. Цветная дуга показывает шанс первого варианта, остальные занимают оставшуюся часть круга. Молния включает быстрое вращение.<form method="dialog"><button>Закрыть</button></form></dialog>
+<div class="stage">
+<div class="side"><div class="card">Текущий вариант<i></i><div><small>Вариант № 2</small><b id="left"></b></div></div>
+<section>Шанс<input id="range" aria-label="Шанс первого варианта" type="range" min="1" max="99"><em id="amount"></em></section></div>
 <article>
 <div id="wheel"><canvas width="1200" height="1200"></canvas><div id="needle"></div>
 <div id="hub" aria-live="polite"><small id="state"></small><strong id="result"></strong><b id="chance"></b></div></div>
-<button id="spin">⇈　Крутить</button><nav aria-label="Шанс успеха"><button>10%</button><button>30%</button><button>50%</button><button>75%</button></nav></article>
+<button id="spin">⇈　Прокачать</button></article>
+<div class="side target"><div class="card">Вариант, который хотите получить<i></i><div><small>Вариант № 1</small><b id="right"></b></div></div>
+<nav aria-label="Шанс успеха"><button>10%</button><button>30%</button><button>50%</button><button>75%</button></nav></div></div>
+<div class="lower">
+<fieldset id="editor"><section><h2>Мои варианты</h2><button id="preset">Апгрейд 30%</button></section>
+<button id="back" hidden>Вернуть мои варианты</button><label>Название · Вес · Шанс</label><div id="rows"></div>
+<button id="add">＋ Добавить вариант</button>
+<section><small>Чем больше вес, тем выше шанс</small><button id="equal">Поровну</button></section></fieldset>
 <footer><h2>Последние результаты</h2><div id="history"></div></footer>
+</div>
 </main>
 <script>
 const $=id=>document.getElementById(id), ctx=document.querySelector('canvas').getContext('2d')
 const colors=['#91ea45','#ec6464','#59bcff','#ff829e','#ffbe57','#eb82ff','#97ee64','#778aff','#ff9465','#72e9fa','#d5a5ff','#f4e469']
-let items=[['Успех',30],['Неудача',70]], angle=0, audio, sound=true
+let items=[['Успех',75],['Неудача',25]], angle=0, audio, sound=true
 try{items=JSON.parse(localStorage.rollwave||'null')||items}catch{}
 function render(){
  $('rows').replaceChildren()
@@ -39,6 +48,7 @@ function render(){
  draw()
 }
 const percent=p=>p>0&&p<.001?'<0.1%':+(p*100).toFixed(1)+'%'
+function nameIsCustom(){return items[1][0]!=='Неудача'}
 function draw(){
  const valid=items.every(([n,w])=>n.trim()&&Number.isInteger(w)&&w>=1&&w<=999)
  $('spin').disabled=!valid
@@ -47,38 +57,47 @@ function draw(){
  $('chance').textContent=valid?percent(items[0][1]/items.reduce((sum,v)=>sum+v[1],0)):'1–999'
  if(valid)try{localStorage.rollwave=JSON.stringify(items)}catch{}
  const total=items.reduce((s,v)=>s+v[1],0)
+ const first=valid?items[0][1]/total:.75
+ $('left').textContent=items[1][0]
+ $('right').textContent=items[0][0]
+ $('range').disabled=items.length!==2
+ $('range').value=Math.round(first*100)
+ $('amount').textContent=percent(first)
+ $('state').textContent=valid?(first>=.7?'Очень высокий шанс':first>=.5?'Высокий шанс':first>=.25?'Средний шанс':'Низкий шанс'):'Проверь поля'
+ if(valid)$('result').textContent=''
  ctx.clearRect(0,0,1200,1200);ctx.save();ctx.translate(600,600)
- let start=0
- items.forEach(([name,w],i)=>{
- const p=valid?w/total:1/items.length,end=start+p*2*Math.PI
+ function ring(r,w,c,a=0,b=2*Math.PI){
+ ctx.beginPath();ctx.arc(0,0,r,a-Math.PI/2,b-Math.PI/2)
+ ctx.strokeStyle=c;ctx.lineWidth=w;ctx.stroke()
+ }
+ ring(484,162,'#10121f');ring(484,130,'#191c2b')
+ for(let i=0;i<100;i++){
+ ctx.rotate(Math.PI/50);ctx.fillStyle='#363948'
+ ctx.fillRect(-2,414,4,125);ctx.fillRect(-2,345,4,26)
+ }
+ const g=ctx.createLinearGradient(0,-510,0,510)
+ ;['#1cc64f','#6ee835','#ffe92e','#ff8a08','#fa1818'].forEach((c,i)=>g.addColorStop(i/4,c))
+ let start=Math.PI*(1-first)
+ items.forEach(([,w],i)=>{
+ const p=valid?w/total:i? .25/(items.length-1):.75,end=start+p*2*Math.PI
  $('rows').children[i].children[2].textContent=valid?percent(p):'—'
- ctx.save();ctx.rotate(-Math.PI/2)
- ctx.beginPath()
- ctx.arc(0,0,490,start,end)
- ctx.arc(0,0,375,end,start,true)
- ctx.closePath()
- const g=ctx.createRadialGradient(0,0,375,0,0,490)
- const color=items.length===2&&name==='Неудача'?'#39455a':colors[i]
- g.addColorStop(0,color+'99');g.addColorStop(.95,color+'cc');g.addColorStop(1,color)
- ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#12171e';ctx.lineWidth=4;ctx.stroke()
- ctx.rotate((start+end)/2)
- if(p>.055){
- ctx.translate(432,0);ctx.rotate(start+end>Math.PI&&start+end<3*Math.PI?-Math.PI/2:Math.PI/2)
- ctx.textAlign='center';ctx.fillStyle='white';ctx.font='bold 43px sans-serif'
- ctx.shadowColor='#080c14';ctx.shadowBlur=9
- ctx.fillText(name.length>11?name.slice(0,10)+'…':name,0,13,Math.min(330,p*2200))
+ if(!i||items.length>2||nameIsCustom()){
+ ctx.shadowBlur=28;ctx.shadowColor=i?colors[i]:'#ff972450'
+ ring(484,123,i?colors[i]:g,start,end)
+ ctx.shadowBlur=0;ring(571,8,i?colors[i]:g,start,end)
+ ring(429,6,'#ffffff50',start,end)
  }
- ctx.restore();start=end
+ start=end
  })
- for(const radius of [359,510]){
- ctx.beginPath();ctx.arc(0,0,radius,0,2*Math.PI);ctx.strokeStyle='#313c50';ctx.lineWidth=6;ctx.stroke()
- }
- for(let i=0;i<60;i++){
- ctx.rotate(Math.PI/30);ctx.fillStyle=i%5?'#3c475b':'#75849e'
- ctx.fillRect(-4,535,8,i%5?24:38);ctx.fillRect(-3,325,6,17)
- }
  ctx.restore()
 }
+$('range').oninput=()=>{
+ if($('spin').disabled){$('range').value=50;return}
+ items[0][1]=+$('range').value;items[1][1]=100-items[0][1];render()
+}
+$('info').onclick=()=>$('rules').showModal()
+$('settings').onclick=()=>$('rows').querySelector('input').focus()
+$('fast').onclick=()=>$('fast').ariaPressed=String($('fast').ariaPressed!=='true')
 $('add').onclick=()=>{items.push(['',1]);render();$('rows').lastChild.firstChild.focus()}
 $('equal').onclick=()=>{items.forEach(v=>v[1]=1);render()}
 let backup
@@ -103,7 +122,7 @@ function preset(p){
 }
 $('preset').onclick=()=>preset(30)
 document.querySelectorAll('nav button').forEach(button=>button.onclick=()=>preset(parseInt(button.textContent)))
-$('sound').onclick=()=>{$('sound').textContent=(sound=!sound)?'Звук включён':'Без звука'}
+$('sound').onclick=()=>{$('sound').textContent=(sound=!sound)?'♫':'×♫'}
 function tone(freq,duration){
  if(!audio||!sound)return
  const osc=audio.createOscillator(),gain=audio.createGain(),t=audio.currentTime
@@ -114,16 +133,17 @@ function pick(list,x){
  const total=list.reduce((s,v)=>s+v[1],0)
  let start=0
  for(const [name,w] of list){
- if(x*total<start+w)return {name,p:w/total,deg:360*(start+.1*w+.8*(x*total-start))/total}
+ if(x*total<start+w)return {name,p:w/total,deg:(180*(1-list[0][1]/total)+360*(start+.1*w+.8*(x*total-start))/total)%360}
  start+=w
  }
 }
 $('spin').onclick=()=>{
  if(sound&&window.AudioContext)audio??=new AudioContext()
+ $('range').disabled=true
  const win=pick(items,crypto.getRandomValues(new Uint32Array(1))[0]/2**32)
  $('editor').disabled=$('spin').disabled=true
  $('state').textContent='Выбираем';$('result').textContent='•••';$('chance').textContent=''
- const begin=performance.now(),duration=matchMedia('(prefers-reduced-motion: reduce)').matches?1:5200
+ const begin=performance.now(),duration=matchMedia('(prefers-reduced-motion: reduce)').matches?1:$('fast').ariaPressed==='true'?850:5200
  let tick=-1
  function frame(now){
  const t=Math.max(0,Math.min(1,(now-begin)/duration)),a=angle+(1800+win.deg-angle)*(1-(1-t)**3)
@@ -133,10 +153,12 @@ $('spin').onclick=()=>{
  angle=win.deg;tone(1050,.45)
  $('state').textContent='Выпало';$('result').textContent=win.name;$('chance').textContent=percent(win.p)
  const chip=document.createElement('span');chip.style.setProperty('--accent',colors[items.findIndex(v=>v[0]===win.name)]);chip.textContent=win.name+' · '+percent(win.p)
- $('history').prepend(chip);if($('history').children.length>6)$('history').lastChild.remove()
+ $('history').prepend(chip);if($('history').children.length>15)$('history').lastChild.remove()
+ $('range').disabled=items.length!==2
  $('editor').disabled=$('spin').disabled=false
  }
  requestAnimationFrame(frame)
 }
+for(let i=0;i<15;i++)$('history').append(document.createElement('span'))
 render()
 </script></html>
