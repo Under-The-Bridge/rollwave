@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rollwave · Колесо фортуны</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1120px;padding:0 5%;background:radial-gradient(ellipse at 30% 45%,#202042,transparent 58%),#0b0c14;color:#f6f5ff;font:16px system-ui;min-height:100vh}
+header,section,.row,footer{display:flex;align-items:center;gap:10px}header{justify-content:space-between;border-bottom:1px solid #ffffff15;padding:22px 0;font:bold italic 22px system-ui;letter-spacing:1px}b{color:#bc96ff}
+main{display:grid;grid-template-columns:1.3fr 1fr;gap:6%;align-items:center;margin:48px auto}article{text-align:center;min-width:0}
+h1{font-size:clamp(25px,3vw,34px);letter-spacing:-1px;margin:0}
+#wheel{position:relative;width:min(100%,450px);aspect-ratio:1;margin:20px auto}
+canvas,#needle{position:absolute;inset:0;width:100%;height:100%}
+#needle:before{content:"";position:absolute;top:0;left:46%;width:8%;height:11%;background:white;clip-path:polygon(0 0,100% 0,50% 100%)}#needle{filter:drop-shadow(0 0 7px #fff9)}
+#hub{position:absolute;inset:28%;border-radius:100%;background:linear-gradient(145deg,#222439,#10101e);border:4px solid #303249;display:flex;flex-direction:column;justify-content:center;box-shadow:0 0 25px #070914;padding:3%;overflow-wrap:anywhere}
+small,label{color:#a7aac2;font-size:13px}strong{font-size:clamp(15px,2.2vw,24px);line-height:1.15;margin:6px 0}
+button,input{font:inherit;color:inherit;border:1px solid #ffffff14;border-radius:10px;background:#26283c;padding:11px;min-width:0}button{cursor:pointer;font-size:14px;font-weight:650}button:hover{filter:brightness(1.25)}button:disabled{opacity:.5;cursor:default}
+#spin{background:linear-gradient(105deg,#7143f1,#a456ee);width:80%;padding:16px;box-shadow:0 6px 30px #853afd44;font-size:18px}
+fieldset{min-width:0;margin:0;background:#171925;border:1px solid #ffffff12;border-radius:20px;padding:22px}section{justify-content:space-between}h2{font-size:21px;margin:0}label{display:block;margin:18px 0 10px}
+.row{margin:8px 0;gap:6px}.row input{background:#0e101c;width:100%;padding:10px 6px;font-size:15px}.row input:first-child{border-left:4px solid var(--c)}.row input[type=number]{width:60px;flex:none}.row small{width:53px;flex:none;text-align:right;color:var(--c)}.row button{background:none;border:none;padding:6px;font-size:19px;color:#adaec3}
+#add{width:100%;margin:6px 0 15px;color:#cdb6ff}footer{flex-wrap:wrap;border-top:1px solid #ffffff15;padding:20px 0}span{background:#1c1e30;border-radius:7px;padding:6px 10px;overflow-wrap:anywhere}
+@media(max-width:800px){main{grid-template-columns:100%;margin:24px auto;gap:28px}fieldset{padding:14px}#wheel{max-width:380px}}
+</style>
+<header><div><b>◈ ROLL</b>WAVE</div><button id="sound">Звук включён</button></header>
+<main><article><h1>Колесо фортуны</h1>
+<div id="wheel"><canvas width="1200" height="1200"></canvas><div id="needle"></div>
+<div id="hub" aria-live="polite"><small id="state"></small><strong id="result"></strong><b id="chance"></b></div></div>
+<button id="spin">↻　Крутить</button></article>
+<fieldset id="editor"><section><h2>Варианты</h2><button id="preset">Апгрейд 30%</button></section>
+<label>Название · Вес · Шанс</label><div id="rows"></div>
+<button id="add">＋ Добавить вариант</button>
+<section><small>Чем больше вес, тем выше шанс</small><button id="equal">Поровну</button></section></fieldset></main>
+<footer><small>Последние результаты</small><div id="history" style="display:contents"></div></footer>
+<script>
+const $=id=>document.getElementById(id), ctx=document.querySelector('canvas').getContext('2d')
+const colors=['#47ebbe','#ab85ff','#59bcff','#ff829e','#ffbe57','#eb82ff','#97ee64','#778aff','#ff9465','#72e9fa','#d5a5ff','#f4e469']
+let items=[['Пицца',4],['Суши',3],['Бургер',2],['Шаурма',1]], angle=0, audio, sound=true
+try{items=JSON.parse(localStorage.rollwave||'null')||items}catch{}
+function render(){
+ $('rows').replaceChildren()
+ items.forEach((v,i)=>{
+ const row=document.createElement('div')
+ row.className='row'
+ row.style.setProperty('--c',colors[i])
+ row.innerHTML='<input aria-label="Название" maxlength="24" placeholder="Вариант"><input aria-label="Вес" type="number" min="1" max="999"><small></small><button aria-label="Удалить">×</button>'
+ const [name,weight,,del]=row.children
+ name.value=v[0];weight.value=v[1]
+ name.oninput=()=>{v[0]=name.value;draw()}
+ weight.oninput=()=>{v[1]=+weight.value;draw()}
+ del.disabled=items.length<=2
+ del.onclick=()=>{items.splice(i,1);render()}
+ $('rows').append(row)
+ })
+ $('add').disabled=items.length>=12
+ draw()
+}
+const percent=p=>p>0&&p<.001?'<0.1%':+(p*100).toFixed(1)+'%'
+function draw(){
+ const valid=items.every(([n,w])=>n.trim()&&Number.isInteger(w)&&w>=1&&w<=999)
+ $('spin').disabled=!valid
+ $('state').textContent=valid?'Готово к старту':'Проверь поля'
+ $('result').textContent=valid?items.length+' из '+12:'Имя и вес'
+ $('chance').textContent=valid?'вариантов':'1–999'
+ if(valid)try{localStorage.rollwave=JSON.stringify(items)}catch{}
+ const total=items.reduce((s,v)=>s+v[1],0)
+ ctx.clearRect(0,0,1200,1200);ctx.save();ctx.translate(600,600)
+ let start=0
+ items.forEach(([name,w],i)=>{
+ const p=valid?w/total:1/items.length,end=start+p*2*Math.PI
+ $('rows').children[i].children[2].textContent=valid?percent(p):'—'
+ ctx.save();ctx.rotate(-Math.PI/2)
+ ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,530,start,end);ctx.closePath()
+ const g=ctx.createRadialGradient(0,0,220,0,0,530)
+ g.addColorStop(0,colors[i]+'22');g.addColorStop(.95,colors[i]+'99');g.addColorStop(.96,colors[i])
+ ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#101121';ctx.lineWidth=4;ctx.stroke()
+ ctx.rotate((start+end)/2)
+ if(p>.028){
+ ctx.translate(383,0);if(start+end>2*Math.PI)ctx.rotate(Math.PI)
+ ctx.textAlign='center';ctx.fillStyle='white';ctx.font='bold 39px sans-serif'
+ ctx.fillText(name.length>11?name.slice(0,10)+'…':name,0,p>.055?0:12,230)
+ if(p>.055){ctx.font='32px sans-serif';ctx.fillText(percent(p),0,44)}
+ }
+ ctx.restore();start=end
+ })
+ for(let i=0;i<120;i++){ctx.rotate(Math.PI/60);ctx.fillStyle=i%5?'#545778':'#ced0ff';ctx.fillRect(-2,542,5,i%5?13:27)}
+ ctx.restore()
+}
+$('add').onclick=()=>{items.push(['',1]);render();$('rows').lastChild.firstChild.focus()}
+$('equal').onclick=()=>{items.forEach(v=>v[1]=1);render()}
+$('preset').onclick=()=>{items=[['Успех',30],['Неудача',70]];render()}
+$('sound').onclick=()=>{$('sound').textContent=(sound=!sound)?'Звук включён':'Без звука'}
+function tone(freq,duration){
+ if(!audio||!sound)return
+ const osc=audio.createOscillator(),gain=audio.createGain(),t=audio.currentTime
+ osc.frequency.value=freq;gain.gain.value=.07;gain.gain.exponentialRampToValueAtTime(.0001,t+duration)
+ osc.connect(gain).connect(audio.destination);osc.start();osc.stop(t+duration)
+}
+function pick(list,x){
+ const total=list.reduce((s,v)=>s+v[1],0)
+ let start=0
+ for(const [name,w] of list){
+ if(x*total<start+w)return {name,p:w/total,deg:360*(start+.1*w+.8*(x*total-start))/total}
+ start+=w
+ }
+}
+$('spin').onclick=()=>{
+ if(sound&&window.AudioContext)audio??=new AudioContext()
+ const win=pick(items,crypto.getRandomValues(new Uint32Array(1))[0]/2**32)
+ $('editor').disabled=$('spin').disabled=true
+ $('state').textContent='Выбираем';$('result').textContent='•••';$('chance').textContent=''
+ const begin=performance.now(),duration=matchMedia('(prefers-reduced-motion: reduce)').matches?1:5200
+ let tick=-1
+ function frame(now){
+ const t=Math.max(0,Math.min(1,(now-begin)/duration)),a=angle+(1800+win.deg-angle)*(1-(1-t)**3)
+ $('needle').style.transform='rotate('+a+'deg)'
+ if(Math.floor(a/15)!==tick){tick=Math.floor(a/15);tone(720,.045)}
+ if(t<1)return requestAnimationFrame(frame)
+ angle=win.deg;tone(1050,.45)
+ $('state').textContent='Выпало';$('result').textContent=win.name;$('chance').textContent=percent(win.p)
+ const chip=document.createElement('span');chip.textContent=win.name+' · '+percent(win.p)
+ $('history').prepend(chip);if($('history').children.length>6)$('history').lastChild.remove()
+ $('editor').disabled=$('spin').disabled=false
+ }
+ requestAnimationFrame(frame)
+}
+render()
+</script></html>
