@@ -7,7 +7,7 @@ em,a:first-of-type{color:#eb975f;font-style:normal}
 a,h1,h2{text-transform:uppercase;text-decoration:none;text-align:center}
 a{color:#a7aab9;font-size:11px;line-height:20px}
 a:first-line{font-size:20px}
-h1{font-size:21px;font-weight:500;margin:19px 0 8px}
+h1{text-transform:none;font-size:21px;font-weight:500;margin:19px 0 8px}
 main{width:min(1100px,96%);margin:auto}
 .tools{margin-bottom:9px;gap:0}
 button,input,dialog{font:inherit;background:#151723;border:1px solid #2a2d3e;color:inherit;padding:9px;min-width:0}
@@ -41,7 +41,7 @@ section{padding:0 12px;color:#acaec1;font-size:13px}
 #spin:hover{border-color:#ee9756;color:#ffad6f}
 #wheel{width:84%;aspect-ratio:1;position:relative;background:radial-gradient(circle,#131621 32%,transparent 34%)}
 canvas,#needle{position:absolute;inset:0;width:100%;height:100%}
-#needle:before{content:"";position:absolute;left:46%;top:0;width:8%;height:15%;background:linear-gradient(90deg,#18c450,#baffc4,#18c450);clip-path:polygon(50% 0,65% 42%,100% 50%,65% 57%,50% 100%,35% 57%,0 50%,35% 42%)}
+#needle:before{content:"";position:absolute;left:46%;top:-3%;width:8%;height:9%;background:linear-gradient(90deg,#18c450,#baffc4,#18c450);clip-path:polygon(50% 0,65% 42%,100% 50%,65% 57%,50% 100%,35% 57%,0 50%,35% 42%)}
 #needle{filter:drop-shadow(0 0 6px #00ff61) drop-shadow(0 0 3px #00ff61)}
 #hub{position:absolute;inset:23%;text-align:center;display:flex;flex-direction:column;justify-content:center;color:#a0e631;overflow-wrap:anywhere}
 #chance{order:-1;font-size:clamp(22px,3vw,39px);font-weight:500;color:#ccf776}

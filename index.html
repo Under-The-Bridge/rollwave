@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Case-Battle · Фанатское Колесо фортуны</title>
+<title>Колесо Башфуда</title>
 <link rel="stylesheet" href="style.css">
 <header><div class="logo">CASE<em>-BATTLE</em> <small>FAN</small></div><a href="#wheel">⇈<br>Апгрейд</a><a href="#editor">▦<br>Варианты</a></header>
-<h1>Модернизация вариантов 2.0</h1>
+<h1>Колесо Башфуда</h1>
 <main>
 <div class="tools"><button id="info" aria-label="Правила">ⓘ</button><button id="settings" aria-label="Варианты">⚙</button><button id="sound" aria-label="Звук">♫</button><button id="fast" aria-label="Быстрое вращение" aria-pressed="false">ϟ</button></div>
 <dialog id="rules">У всех вариантов равные шансы. Молния включает быстрое вращение.<form method="dialog"><button>Закрыть</button></form></dialog>
@@ -76,6 +76,20 @@ function draw(){
  ctx.shadowBlur=0;ring(571,8,i?colors[i]:g,start,end)
  ring(429,6,'#ffffff50',start,end)
  }
+ const mid=(start+end)/2
+ const letter=Array.from(items[i][0].trim())[0]?.toLocaleUpperCase('ru') || '?'
+ ctx.save()
+ ctx.translate(484*Math.sin(mid),-484*Math.cos(mid))
+ ctx.fillStyle='#111526'
+ ctx.beginPath()
+ ctx.arc(0,0,56,0,Math.PI*2)
+ ctx.fill()
+ ctx.font='bold 80px Arial, sans-serif'
+ ctx.textAlign='center'
+ ctx.fillStyle='#fff'
+ const metrics=ctx.measureText(letter)
+ ctx.fillText(letter,0,(metrics.actualBoundingBoxAscent-metrics.actualBoundingBoxDescent)/2,89)
+ ctx.restore()
  start=end
  })
  ctx.restore()
