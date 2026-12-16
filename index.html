@@ -7,6 +7,7 @@
 <main>
 <div class="tools"><button id="info" aria-label="Правила">ⓘ</button><button id="settings" aria-label="Варианты">⚙</button><button id="sound" aria-label="Звук">♫</button><button id="fast" aria-label="Быстрое вращение" aria-pressed="false">ϟ</button></div>
 <dialog id="rules">У всех вариантов равные шансы. Молния включает быстрое вращение.<form method="dialog"><button>Закрыть</button></form></dialog>
+<dialog id="winner" aria-labelledby="message"><h2 id="message"></h2><form method="dialog"><button autofocus>Закрыть</button></form></dialog>
 <div class="stage">
 <div class="side"><div class="card"><i role="img" aria-label="Звонящий iPhone"></i></div></div>
 <article>
@@ -109,6 +110,8 @@ $('spin').onclick=()=>{
  angle=win.deg;tone(1050,.45)
  $('state').textContent='Выпало';$('result').textContent=win.name;$('chance').textContent=percent(win.p)
  $('editor').disabled=$('spin').disabled=false
+ $('message').textContent=win.name+' иди заказывай'
+ $('winner').showModal()
  }
  requestAnimationFrame(frame)
 }

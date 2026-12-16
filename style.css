@@ -79,3 +79,7 @@ small{color:#a0a5b8;font-size:12px}
 @media(max-width:640px){header{height:54px;gap:15px}.logo{font-size:15px}.logo small{display:none}a{font-size:9px}h1{font-size:16px}.stage{grid-template-columns:1fr 1fr;gap:6px}article{grid-column:1/-1;grid-row:1}#wheel{width:min(66vw,285px)}#chance{font-size:32px}#spin{width:70%;margin:6px 0}.card{height:148px}section{gap:2px;font-size:11px;padding:2px;margin-top:5px}.tools{margin:0}}
 @media(max-width:640px){header{padding:0 6px;gap:4px;justify-content:space-between}header a{width:18%;font-size:9px}header a:first-line{font-size:14px}.logo{white-space:nowrap;font-size:13px}.logo small{display:block;font-size:9px}}
 @media(max-width:640px){.card i{top:12%;height:76%}}
+#winner{width:390px;padding:34px 24px 26px;text-align:center;border:1px solid #494055;border-radius:16px;background:radial-gradient(ellipse at top,#35283a,transparent 70%),#151723;box-shadow:0 20px 70px #0009}
+#winner::backdrop{background:#070913bc;backdrop-filter:blur(5px)}
+#winner h2{margin:0;text-align:center;text-transform:none;font-size:26px;line-height:1.3;overflow-wrap:anywhere}
+#winner button{padding:10px 32px;border-radius:8px;background:#ffb475;color:#201622;font-weight:bold}
