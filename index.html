@@ -6,19 +6,17 @@
 <h1>Модернизация вариантов 2.0</h1>
 <main>
 <div class="tools"><button id="info" aria-label="Правила">ⓘ</button><button id="settings" aria-label="Варианты">⚙</button><button id="sound" aria-label="Звук">♫</button><button id="fast" aria-label="Быстрое вращение" aria-pressed="false">ϟ</button></div>
-<dialog id="rules">Впиши свои варианты и укажи их вес. Цветная дуга показывает шанс первого варианта, остальные занимают оставшуюся часть круга. Молния включает быстрое вращение.<form method="dialog"><button>Закрыть</button></form></dialog>
+<dialog id="rules">У всех вариантов равные шансы. Молния включает быстрое вращение.<form method="dialog"><button>Закрыть</button></form></dialog>
 <div class="stage">
-<div class="side"><div class="card">Входящий звонок<i role="img" aria-label="Звонящий iPhone"></i><div><small>Вариант № 2</small><b id="left"></b></div></div>
-<section>Шанс<input id="range" aria-label="Шанс первого варианта" type="range" min="1" max="99"><em id="amount"></em></section></div>
+<div class="side"><div class="card"><i role="img" aria-label="Звонящий iPhone"></i></div></div>
 <article>
 <div id="wheel"><canvas width="1200" height="1200"></canvas><div id="needle"></div>
 <div id="hub" aria-live="polite"><small id="state"></small><strong id="result"></strong><b id="chance"></b></div></div>
 <button id="spin">⇈　Прокачать</button></article>
-<div class="side target"><div class="card">Гирос<i role="img" aria-label="Гирос в пите"></i><div><small>Вариант № 1</small><b id="right"></b></div></div>
-<nav aria-label="Шанс успеха"><button>10%</button><button>30%</button><button>50%</button><button>75%</button></nav></div></div>
+<div class="side target"><div class="card"><i role="img" aria-label="Гирос в пите"></i></div></div>
+</div>
 <fieldset id="editor">
-<section><h2>Мои варианты <span id="count"></span></h2><button id="back" hidden>Вернуть список</button><button id="equal">Поровну</button></section>
-<div class="columns"><span>Название</span><span>Вес</span><span>Шанс</span></div>
+<section><h2>Мои варианты <span id="count"></span></h2></section>
 <div id="rows"></div>
 <button id="add">＋ Добавить вариант</button>
 </fieldset>
@@ -26,8 +24,8 @@
 <script>
 const $=id=>document.getElementById(id), ctx=document.querySelector('canvas').getContext('2d')
 const colors=['#91ea45','#ec6464','#59bcff','#ff829e','#ffbe57','#eb82ff','#97ee64','#778aff','#ff9465','#72e9fa','#d5a5ff','#f4e469']
-let items=[['Успех',75],['Неудача',25]], angle=0, audio, sound=true
-try{items=JSON.parse(localStorage.rollwave||'null')||items}catch{}
+let items=[['Успех',1],['Неудача',1]], angle=0, audio, sound=true
+try{items=JSON.parse(localStorage.rollwave).map(([name])=>[name,1])}catch{}
 function render(){
  $('count').textContent=items.length+' / 12'
  $('rows').replaceChildren()
@@ -35,11 +33,10 @@ function render(){
  const row=document.createElement('div')
  row.className='row'
  row.style.setProperty('--c',colors[i])
- row.innerHTML='<input aria-label="Название" maxlength="24" placeholder="Вариант"><input aria-label="Вес" type="number" min="1" max="999"><small></small><button aria-label="Удалить">×</button>'
- const [name,weight,,del]=row.children
- name.value=v[0];weight.value=v[1]
+ row.innerHTML='<input aria-label="Название" maxlength="24" placeholder="Вариант"><button aria-label="Удалить">×</button>'
+ const [name,del]=row.children
+ name.value=v[0]
  name.oninput=()=>{v[0]=name.value;draw()}
- weight.oninput=()=>{v[1]=+weight.value;draw()}
  del.disabled=items.length<=2
  del.onclick=()=>{items.splice(i,1);render()}
  $('rows').append(row)
@@ -50,21 +47,13 @@ function render(){
 const percent=p=>p>0&&p<.001?'<0.1%':+(p*100).toFixed(1)+'%'
 function nameIsCustom(){return items[1][0]!=='Неудача'}
 function draw(){
- const valid=items.every(([n,w])=>n.trim()&&Number.isInteger(w)&&w>=1&&w<=999)
+ const valid=items.every(([n])=>n.trim())
  $('spin').disabled=!valid
- $('state').textContent=valid?'Шанс выпадения':'Проверь поля'
- $('result').textContent=valid?items[0][0]:'Имя и вес'
- $('chance').textContent=valid?percent(items[0][1]/items.reduce((sum,v)=>sum+v[1],0)):'1–999'
+ const first=1/items.length
+ $('state').textContent=valid?'Равные шансы':'Введи название'
+ $('result').textContent=''
+ $('chance').textContent=valid?percent(first):'—'
  if(valid)try{localStorage.rollwave=JSON.stringify(items)}catch{}
- const total=items.reduce((s,v)=>s+v[1],0)
- const first=valid?items[0][1]/total:.75
- $('left').textContent=items[1][0]
- $('right').textContent=items[0][0]
- $('range').disabled=items.length!==2
- $('range').value=Math.round(first*100)
- $('amount').textContent=percent(first)
- $('state').textContent=valid?(first>=.7?'Очень высокий шанс':first>=.5?'Высокий шанс':first>=.25?'Средний шанс':'Низкий шанс'):'Проверь поля'
- if(valid)$('result').textContent=''
  ctx.clearRect(0,0,1200,1200);ctx.save();ctx.translate(600,600)
  function ring(r,w,c,a=0,b=2*Math.PI){
  ctx.beginPath();ctx.arc(0,0,r,a-Math.PI/2,b-Math.PI/2)
@@ -78,10 +67,8 @@ function draw(){
  const g=ctx.createLinearGradient(0,-510,0,510)
  ;['#1cc64f','#6ee835','#ffe92e','#ff8a08','#fa1818'].forEach((c,i)=>g.addColorStop(i/4,c))
  let start=Math.PI*(1-first)
- items.forEach(([,w],i)=>{
- const p=valid?w/total:i? .25/(items.length-1):.75,end=start+p*2*Math.PI
- $('rows').children[i].style.setProperty('--share',valid?p*100+'%':'0%')
- $('rows').children[i].children[2].textContent=valid?percent(p):'—'
+ items.forEach((_,i)=>{
+ const end=start+first*2*Math.PI
  if(!i||items.length>2||nameIsCustom()){
  ctx.shadowBlur=28;ctx.shadowColor=i?colors[i]:'#ff972450'
  ring(484,123,i?colors[i]:g,start,end)
@@ -92,36 +79,10 @@ function draw(){
  })
  ctx.restore()
 }
-$('range').oninput=()=>{
- if($('spin').disabled){$('range').value=50;return}
- items[0][1]=+$('range').value;items[1][1]=100-items[0][1];render()
-}
 $('info').onclick=()=>$('rules').showModal()
 $('settings').onclick=()=>$('rows').querySelector('input').focus()
 $('fast').onclick=()=>$('fast').ariaPressed=String($('fast').ariaPressed!=='true')
 $('add').onclick=()=>{items.push(['',1]);render();$('rows').lastChild.firstChild.focus()}
-$('equal').onclick=()=>{items.forEach(v=>v[1]=1);render()}
-let backup
-try{backup=JSON.parse(localStorage.rollwaveBackup||'null')}catch{}
-$('back').hidden=!backup
-$('back').onclick=()=>{
- items=backup
- backup=null
- try{localStorage.removeItem('rollwaveBackup')}catch{}
- $('back').hidden=true
- render()
-}
-function preset(p){
- if($('editor').disabled)return
- if(!backup||items.length!==2||items[0][0]!=='Успех'||items[1][0]!=='Неудача'){
- backup=items
- try{localStorage.rollwaveBackup=JSON.stringify(items)}catch{}
- $('back').hidden=false
- }
- items=[['Успех',p],['Неудача',100-p]]
- render()
-}
-document.querySelectorAll('nav button').forEach(button=>button.onclick=()=>preset(parseInt(button.textContent)))
 $('sound').onclick=()=>{$('sound').textContent=(sound=!sound)?'♫':'×♫'}
 function tone(freq,duration){
  if(!audio||!sound)return
@@ -130,16 +91,11 @@ function tone(freq,duration){
  osc.connect(gain).connect(audio.destination);osc.start();osc.stop(t+duration)
 }
 function pick(list,x){
- const total=list.reduce((s,v)=>s+v[1],0)
- let start=0
- for(const [name,w] of list){
- if(x*total<start+w)return {name,p:w/total,deg:(180*(1-list[0][1]/total)+360*(start+.1*w+.8*(x*total-start))/total)%360}
- start+=w
- }
+ const pos=x*list.length, index=Math.floor(pos), p=1/list.length
+ return {name:list[index][0],p,deg:(180*(1-p)+360*p*(index+.1+.8*(pos-index)))%360}
 }
 $('spin').onclick=()=>{
  if(sound&&window.AudioContext)audio??=new AudioContext()
- $('range').disabled=true
  const win=pick(items,crypto.getRandomValues(new Uint32Array(1))[0]/2**32)
  $('editor').disabled=$('spin').disabled=true
  $('state').textContent='Выбираем';$('result').textContent='•••';$('chance').textContent=''
@@ -152,7 +108,6 @@ $('spin').onclick=()=>{
  if(t<1)return requestAnimationFrame(frame)
  angle=win.deg;tone(1050,.45)
  $('state').textContent='Выпало';$('result').textContent=win.name;$('chance').textContent=percent(win.p)
- $('range').disabled=items.length!==2
  $('editor').disabled=$('spin').disabled=false
  }
  requestAnimationFrame(frame)
