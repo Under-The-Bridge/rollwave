@@ -2,7 +2,7 @@
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Case-Battle · Фанатское Колесо фортуны</title>
 <link rel="stylesheet" href="style.css">
-<header><div class="logo">CASE<em>-BATTLE</em> <small>FAN</small></div><a href="#wheel">⇈<br>Апгрейд</a><a href="#editor">▦<br>Варианты</a><a href="#history">♜<br>История</a></header>
+<header><div class="logo">CASE<em>-BATTLE</em> <small>FAN</small></div><a href="#wheel">⇈<br>Апгрейд</a><a href="#editor">▦<br>Варианты</a></header>
 <h1>Модернизация вариантов 2.0</h1>
 <main>
 <div class="tools"><button id="info" aria-label="Правила">ⓘ</button><button id="settings" aria-label="Варианты">⚙</button><button id="sound" aria-label="Звук">♫</button><button id="fast" aria-label="Быстрое вращение" aria-pressed="false">ϟ</button></div>
@@ -16,13 +16,12 @@
 <button id="spin">⇈　Прокачать</button></article>
 <div class="side target"><div class="card">Гирос<i role="img" aria-label="Гирос в пите"></i><div><small>Вариант № 1</small><b id="right"></b></div></div>
 <nav aria-label="Шанс успеха"><button>10%</button><button>30%</button><button>50%</button><button>75%</button></nav></div></div>
-<div class="lower">
-<fieldset id="editor"><section><h2>Мои варианты</h2><button id="preset">Апгрейд 30%</button></section>
-<button id="back" hidden>Вернуть мои варианты</button><label>Название · Вес · Шанс</label><div id="rows"></div>
+<fieldset id="editor">
+<section><h2>Мои варианты <span id="count"></span></h2><button id="back" hidden>Вернуть список</button><button id="equal">Поровну</button></section>
+<div class="columns"><span>Название</span><span>Вес</span><span>Шанс</span></div>
+<div id="rows"></div>
 <button id="add">＋ Добавить вариант</button>
-<section><small>Чем больше вес, тем выше шанс</small><button id="equal">Поровну</button></section></fieldset>
-<footer><h2>Последние результаты</h2><div id="history"></div></footer>
-</div>
+</fieldset>
 </main>
 <script>
 const $=id=>document.getElementById(id), ctx=document.querySelector('canvas').getContext('2d')
@@ -30,6 +29,7 @@ const colors=['#91ea45','#ec6464','#59bcff','#ff829e','#ffbe57','#eb82ff','#97ee
 let items=[['Успех',75],['Неудача',25]], angle=0, audio, sound=true
 try{items=JSON.parse(localStorage.rollwave||'null')||items}catch{}
 function render(){
+ $('count').textContent=items.length+' / 12'
  $('rows').replaceChildren()
  items.forEach((v,i)=>{
  const row=document.createElement('div')
@@ -80,6 +80,7 @@ function draw(){
  let start=Math.PI*(1-first)
  items.forEach(([,w],i)=>{
  const p=valid?w/total:i? .25/(items.length-1):.75,end=start+p*2*Math.PI
+ $('rows').children[i].style.setProperty('--share',valid?p*100+'%':'0%')
  $('rows').children[i].children[2].textContent=valid?percent(p):'—'
  if(!i||items.length>2||nameIsCustom()){
  ctx.shadowBlur=28;ctx.shadowColor=i?colors[i]:'#ff972450'
@@ -120,7 +121,6 @@ function preset(p){
  items=[['Успех',p],['Неудача',100-p]]
  render()
 }
-$('preset').onclick=()=>preset(30)
 document.querySelectorAll('nav button').forEach(button=>button.onclick=()=>preset(parseInt(button.textContent)))
 $('sound').onclick=()=>{$('sound').textContent=(sound=!sound)?'♫':'×♫'}
 function tone(freq,duration){
@@ -152,13 +152,10 @@ $('spin').onclick=()=>{
  if(t<1)return requestAnimationFrame(frame)
  angle=win.deg;tone(1050,.45)
  $('state').textContent='Выпало';$('result').textContent=win.name;$('chance').textContent=percent(win.p)
- const chip=document.createElement('span');chip.className=win.name===items[0][0]?'gyros':win.name===items[1][0]?'phone':'';chip.style.setProperty('--accent',colors[items.findIndex(v=>v[0]===win.name)]);chip.textContent=win.name+' · '+percent(win.p)
- $('history').prepend(chip);if($('history').children.length>15)$('history').lastChild.remove()
  $('range').disabled=items.length!==2
  $('editor').disabled=$('spin').disabled=false
  }
  requestAnimationFrame(frame)
 }
-for(let i=0;i<15;i++)$('history').append(document.createElement('span'))
 render()
 </script></html>
