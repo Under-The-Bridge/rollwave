@@ -8,13 +8,13 @@
 <div class="tools"><button id="info" aria-label="Правила">ⓘ</button><button id="settings" aria-label="Варианты">⚙</button><button id="sound" aria-label="Звук">♫</button><button id="fast" aria-label="Быстрое вращение" aria-pressed="false">ϟ</button></div>
 <dialog id="rules">Впиши свои варианты и укажи их вес. Цветная дуга показывает шанс первого варианта, остальные занимают оставшуюся часть круга. Молния включает быстрое вращение.<form method="dialog"><button>Закрыть</button></form></dialog>
 <div class="stage">
-<div class="side"><div class="card">Текущий вариант<i></i><div><small>Вариант № 2</small><b id="left"></b></div></div>
+<div class="side"><div class="card">Входящий звонок<i role="img" aria-label="Звонящий iPhone"></i><div><small>Вариант № 2</small><b id="left"></b></div></div>
 <section>Шанс<input id="range" aria-label="Шанс первого варианта" type="range" min="1" max="99"><em id="amount"></em></section></div>
 <article>
 <div id="wheel"><canvas width="1200" height="1200"></canvas><div id="needle"></div>
 <div id="hub" aria-live="polite"><small id="state"></small><strong id="result"></strong><b id="chance"></b></div></div>
 <button id="spin">⇈　Прокачать</button></article>
-<div class="side target"><div class="card">Вариант, который хотите получить<i></i><div><small>Вариант № 1</small><b id="right"></b></div></div>
+<div class="side target"><div class="card">Гирос<i role="img" aria-label="Гирос в пите"></i><div><small>Вариант № 1</small><b id="right"></b></div></div>
 <nav aria-label="Шанс успеха"><button>10%</button><button>30%</button><button>50%</button><button>75%</button></nav></div></div>
 <div class="lower">
 <fieldset id="editor"><section><h2>Мои варианты</h2><button id="preset">Апгрейд 30%</button></section>
@@ -152,7 +152,7 @@ $('spin').onclick=()=>{
  if(t<1)return requestAnimationFrame(frame)
  angle=win.deg;tone(1050,.45)
  $('state').textContent='Выпало';$('result').textContent=win.name;$('chance').textContent=percent(win.p)
- const chip=document.createElement('span');chip.style.setProperty('--accent',colors[items.findIndex(v=>v[0]===win.name)]);chip.textContent=win.name+' · '+percent(win.p)
+ const chip=document.createElement('span');chip.className=win.name===items[0][0]?'gyros':win.name===items[1][0]?'phone':'';chip.style.setProperty('--accent',colors[items.findIndex(v=>v[0]===win.name)]);chip.textContent=win.name+' · '+percent(win.p)
  $('history').prepend(chip);if($('history').children.length>15)$('history').lastChild.remove()
  $('range').disabled=items.length!==2
  $('editor').disabled=$('spin').disabled=false
