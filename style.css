@@ -48,3 +48,4 @@ label,small{font-size:12px;color:#a0a5b8}
 #history span:empty{background:#0b0c12}
 @media(max-width:850px){.card{font-size:11px}.card b{font-size:13px}#state{font-size:10px}#spin{width:96%;font-size:12px}.lower{grid-template-columns:1fr}#wheel{width:96%}}
 @media(max-width:640px){header{height:54px;gap:15px}.logo{font-size:15px}.logo small{display:none}a{font-size:9px}h1{font-size:16px}.stage{grid-template-columns:1fr 1fr;gap:6px}article{grid-column:1/-1;grid-row:1}#wheel{width:min(66vw,285px)}#chance{font-size:32px}#spin{width:70%;margin:6px 0}.card{height:148px}.card div{padding:4px}.card small{display:none}nav,section{gap:2px;font-size:11px;padding:2px;margin-top:5px}.tools{margin:0}#history{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:640px){header{padding:0 6px;gap:4px;justify-content:space-between}header a{width:18%;font-size:9px}header a:first-line{font-size:14px}.logo{white-space:nowrap;font-size:13px}.logo small{display:block;font-size:9px}}
