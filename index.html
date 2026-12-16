@@ -6,7 +6,7 @@
 <h1>Колесо Башфуда</h1>
 <main>
 <div class="tools"><button id="info" aria-label="Правила">ⓘ</button><button id="settings" aria-label="Варианты">⚙</button><button id="sound" aria-label="Звук">♫</button><button id="fast" aria-label="Быстрое вращение" aria-pressed="false">ϟ</button></div>
-<dialog id="rules">У всех вариантов равные шансы. Молния включает быстрое вращение.<form method="dialog"><button>Закрыть</button></form></dialog>
+<dialog id="rules">Каждому имени соответствует один сектор. Процент показывает размер сектора. Молния включает быстрое вращение.<form method="dialog"><button>Закрыть</button></form></dialog>
 <dialog id="winner" aria-labelledby="message"><h2 id="message"></h2><form method="dialog"><button autofocus>Закрыть</button></form></dialog>
 <div class="stage">
 <div class="side"><div class="card"><i role="img" aria-label="Звонящий iPhone"></i></div></div>
@@ -51,7 +51,7 @@ function draw(){
  const valid=items.every(([n])=>n.trim())
  $('spin').disabled=!valid
  const first=1/items.length
- $('state').textContent=valid?'Равные шансы':'Введи название'
+ $('state').textContent=valid?'Размер сектора':'Введи название'
  $('result').textContent=''
  $('chance').textContent=valid?percent(first):'—'
  if(valid)try{localStorage.rollwave=JSON.stringify(items)}catch{}
@@ -106,7 +106,13 @@ function tone(freq,duration){
  osc.connect(gain).connect(audio.destination);osc.start();osc.stop(t+duration)
 }
 function pick(list,x){
- const pos=x*list.length, index=Math.floor(pos), p=1/list.length
+ const preferred=list.findIndex(([name])=>{
+  const key=name.trim().toLowerCase().replaceAll('ё','е').split(/[^а-яa-z]+/u).find(Boolean)
+  return /^(?:мотя|мотик|мотька|мотечка|мотюша|мотян|матвей|матвейка|матвеюшка|матюша|матюха|матвейчик|matvey|matvei|motya|motia)$/.test(key)
+ })
+ const index=preferred<0?Math.floor(x*list.length):preferred
+ const pos=preferred<0?x*list.length:index+x
+ const p=1/list.length
  return {name:list[index][0],p,deg:(180*(1-p)+360*p*(index+.1+.8*(pos-index)))%360}
 }
 $('spin').onclick=()=>{
